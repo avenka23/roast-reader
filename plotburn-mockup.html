@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PlotBurn - Roast Reader</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #0a0a0a 0%, #1a1a2e 100%);
+            color: #e0e0e0;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        /* Header */
+        header {
+            padding: 2rem 0;
+            border-bottom: 1px solid rgba(255, 87, 34, 0.1);
+        }
+
+        .logo {
+            font-size: 2rem;
+            font-weight: 800;
+            letter-spacing: -1px;
+        }
+
+        .logo-plot {
+            color: #fff;
+        }
+
+        .logo-burn {
+            color: #FF5722;
+            text-shadow: 0 0 20px rgba(255, 87, 34, 0.5);
+        }
+
+        .tagline {
+            color: #888;
+            font-size: 0.95rem;
+            margin-top: 0.5rem;
+            font-style: italic;
+        }
+
+        /* Hero Section */
+        .hero {
+            text-align: center;
+            padding: 4rem 0;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero::before {
+            content: '🔥';
+            position: absolute;
+            font-size: 20rem;
+            opacity: 0.03;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            pointer-events: none;
+        }
+
+        .hero h1 {
+            font-size: 3.5rem;
+            margin-bottom: 1rem;
+            background: linear-gradient(135deg, #fff 0%, #FF5722 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .hero p {
+            font-size: 1.3rem;
+            color: #aaa;
+            margin-bottom: 2rem;
+        }
+
+        .cta-button {
+            display: inline-block;
+            padding: 1rem 2.5rem;
+            background: linear-gradient(135deg, #FF5722 0%, #F4511E 100%);
+            color: white;
+            text-decoration: none;
+            border-radius: 50px;
+            font-weight: 600;
+            font-size: 1.1rem;
+            transition: all 0.3s ease;
+            box-shadow: 0 10px 30px rgba(255, 87, 34, 0.3);
+        }
+
+        .cta-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 15px 40px rgba(255, 87, 34, 0.4);
+        }
+
+        /* Section Header */
+        .section-header {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin: 3rem 0 2rem;
+            padding-bottom: 1rem;
+            border-bottom: 2px solid rgba(255, 87, 34, 0.2);
+        }
+
+        .section-header h2 {
+            font-size: 1.8rem;
+            color: #fff;
+        }
+
+        .fire-icon {
+            font-size: 1.5rem;
+            animation: flicker 2s ease-in-out infinite;
+        }
+
+        @keyframes flicker {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+
+        /* Movie Cards */
+        .movie-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 2rem;
+            margin-bottom: 4rem;
+        }
+
+        .movie-card {
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 16px;
+            overflow: hidden;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .movie-card:hover {
+            transform: translateY(-5px);
+            border-color: rgba(255, 87, 34, 0.3);
+            box-shadow: 0 10px 40px rgba(255, 87, 34, 0.2);
+        }
+
+        .movie-poster {
+            width: 100%;
+            height: 250px;
+            object-fit: cover;
+            background: linear-gradient(135deg, #2a2a3e 0%, #1a1a2e 100%);
+        }
+
+        .satire-badge {
+            position: absolute;
+            top: 1rem;
+            left: 1rem;
+            background: rgba(255, 87, 34, 0.95);
+            color: white;
+            padding: 0.4rem 1rem;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+            backdrop-filter: blur(10px);
+        }
+
+        .movie-content {
+            padding: 1.5rem;
+        }
+
+        .movie-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+            color: #fff;
+        }
+
+        .movie-headline {
+            color: #FF9800;
+            font-size: 1.05rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+            line-height: 1.4;
+        }
+
+        .movie-snippet {
+            color: #aaa;
+            font-size: 0.95rem;
+            margin-bottom: 1rem;
+            line-height: 1.6;
+        }
+
+        .movie-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .tag {
+            background: rgba(255, 87, 34, 0.15);
+            border: 1px solid rgba(255, 87, 34, 0.3);
+            color: #FF9800;
+            padding: 0.4rem 0.9rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 500;
+        }
+
+        .read-more {
+            display: inline-block;
+            color: #FF5722;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 0.95rem;
+            transition: all 0.3s ease;
+        }
+
+        .read-more:hover {
+            color: #FF9800;
+            transform: translateX(5px);
+        }
+
+        .read-more::after {
+            content: ' →';
+        }
+
+        /* Detail View (Mobile style) */
+        .detail-view {
+            max-width: 500px;
+            margin: 3rem auto;
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 20px;
+            overflow: hidden;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .detail-header {
+            background: linear-gradient(135deg, #2a2a3e 0%, #1a1a2e 100%);
+            padding: 1.5rem;
+            border-bottom: 1px solid rgba(255, 87, 34, 0.2);
+        }
+
+        .detail-title {
+            font-size: 1.6rem;
+            color: #fff;
+            margin-bottom: 0.5rem;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 0.5rem;
+            background: rgba(0, 0, 0, 0.3);
+            padding: 0.5rem;
+            border-radius: 12px;
+            margin-top: 1rem;
+        }
+
+        .tab {
+            flex: 1;
+            padding: 0.7rem;
+            text-align: center;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            color: #aaa;
+        }
+
+        .tab.active {
+            background: rgba(255, 87, 34, 0.2);
+            color: #FF9800;
+        }
+
+        .detail-content {
+            padding: 1.5rem;
+        }
+
+        .detail-headline {
+            color: #FF9800;
+            font-size: 1.2rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+            line-height: 1.4;
+        }
+
+        .detail-text {
+            color: #ccc;
+            line-height: 1.8;
+            margin-bottom: 1.5rem;
+        }
+
+        .internet-vibe {
+            background: rgba(255, 87, 34, 0.05);
+            border-left: 3px solid #FF5722;
+            padding: 1rem 1.2rem;
+            margin: 1rem 0;
+            border-radius: 8px;
+        }
+
+        .internet-vibe h3 {
+            color: #FF9800;
+            font-size: 1.1rem;
+            margin-bottom: 0.8rem;
+        }
+
+        .vibe-item {
+            color: #aaa;
+            padding: 0.4rem 0;
+            padding-left: 1.5rem;
+            position: relative;
+        }
+
+        .vibe-item::before {
+            content: '•';
+            position: absolute;
+            left: 0;
+            color: #FF5722;
+            font-size: 1.2rem;
+        }
+
+        .recommendations {
+            margin-top: 1.5rem;
+        }
+
+        .recommendations h3 {
+            color: #fff;
+            font-size: 1.1rem;
+            margin-bottom: 1rem;
+        }
+
+        .rec-item {
+            color: #FF9800;
+            padding: 0.6rem 0;
+            padding-left: 1.5rem;
+            position: relative;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .rec-item::before {
+            content: '•';
+            position: absolute;
+            left: 0;
+            color: #FF5722;
+            font-size: 1.2rem;
+        }
+
+        .rec-item:hover {
+            color: #fff;
+            transform: translateX(5px);
+        }
+
+        .disclaimer {
+            text-align: center;
+            padding: 1rem;
+            background: rgba(255, 87, 34, 0.1);
+            border-top: 1px solid rgba(255, 87, 34, 0.2);
+            color: #888;
+            font-size: 0.85rem;
+            font-style: italic;
+        }
+
+        /* Footer */
+        footer {
+            text-align: center;
+            padding: 3rem 0;
+            margin-top: 4rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.05);
+            color: #666;
+            font-size: 0.9rem;
+        }
+
+        @media (max-width: 768px) {
+            .hero h1 {
+                font-size: 2.5rem;
+            }
+
+            .movie-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header>
+            <div class="logo">
+                <span class="logo-plot">Plot</span><span class="logo-burn">Burn</span>
+            </div>
+            <div class="tagline">Facts stay real. Reactions don't.</div>
+        </header>
+
+        <!-- Hero Section -->
+        <section class="hero">
+            <h1>Roast Reader</h1>
+            <p>Where movies get the honest treatment they deserve</p>
+            <a href="#roasts" class="cta-button">Read Today's Roasts</a>
+        </section>
+
+        <!-- Today's Roasts -->
+        <div class="section-header" id="roasts">
+            <span class="fire-icon">🔥</span>
+            <h2>Today's Roasts</h2>
+        </div>
+
+        <div class="movie-grid">
+            <!-- Movie Card 1 -->
+            <article class="movie-card">
+                <div style="position: relative;">
+                    <img src="https://image.tmdb.org/t/p/w500/iCzGY1JD4DXqAjDKhsesKzs9vdK.jpg" 
+                         alt="Anaganaga Oka Raju poster" 
+                         class="movie-poster"
+                         onerror="this.src='data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22500%22 height=%22750%22%3E%3Crect fill=%22%232a2a3e%22 width=%22500%22 height=%22750%22/%3E%3C/svg%3E'">
+                    <div class="satire-badge">🔥 Satire</div>
+                </div>
+                <div class="movie-content">
+                    <h3 class="movie-title">Anaganaga Oka Raju</h3>
+                    <p class="movie-headline">Lazy gold-digger's dreams crash into debt and dull elections.</p>
+                    <p class="movie-snippet">Hero tricks rich girl into marriage with fake wealth stunts. Gets slammed with massive debts. Moves to village, chases elections with social media reels...</p>
+                    <div class="movie-tags">
+                        <span class="tag">Zamindar Grandpa Plot</span>
+                        <span class="tag">Dog Scene Slays</span>
+                        <span class="tag">First Half Fun</span>
+                    </div>
+                    <a href="#detail" class="read-more">Full Roast</a>
+                </div>
+            </article>
+
+            <!-- Movie Card 2 -->
+            <article class="movie-card">
+                <div style="position: relative;">
+                    <img src="https://image.tmdb.org/t/p/w500/kK1BGkG3KAvWB0WMV1DfOx9yTMZ.jpg" 
+                         alt="28 Years Later poster" 
+                         class="movie-poster"
+                         onerror="this.src='data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22500%22 height=%22750%22%3E%3Crect fill=%22%232a2a3e%22 width=%22500%22 height=%22750%22/%3E%3C/svg%3E'">
+                    <div class="satire-badge">🔥 Satire</div>
+                </div>
+                <div class="movie-content">
+                    <h3 class="movie-title">28 Years Later: The Bone Temple</h3>
+                    <p class="movie-headline">Zombies take backseat to cult weirdos and trippy doctor naps.</p>
+                    <p class="movie-snippet">Kid joins murder gang led by psycho Jimmy Crystal. Doctor trips with infected killer, napping like besties. Tonal whiplash everywhere...</p>
+                    <div class="movie-tags">
+                        <span class="tag">Preachy Cult Trash</span>
+                        <span class="tag">Gore to Grass Naps</span>
+                        <span class="tag">Jack Overkill</span>
+                    </div>
+                    <a href="#detail" class="read-more">Full Roast</a>
+                </div>
+            </article>
+        </div>
+
+        <!-- Detail View Example -->
+        <div class="detail-view" id="detail">
+            <div class="detail-header">
+                <h2 class="detail-title">Anaganaga Oka Raju</h2>
+                <div class="tabs">
+                    <div class="tab active">Roast</div>
+                    <div class="tab">Internet Vibe</div>
+                    <div class="tab">Truth</div>
+                    <div class="tab">More</div>
+                </div>
+            </div>
+            <div class="detail-content">
+                <p class="detail-headline">Lazy gold-digger's dreams crash into debt and dull elections.</p>
+                <div class="detail-text">
+                    <p>Hero's family goes broke, so he tricks rich girl into marriage with fake wealth stunts and a dog rescue gag. They tie the knot, everyone's laughing.</p>
+                    <p style="margin-top: 1rem;">Boom—father-in-law dumps massive debts on him. Hero moves to her village, chases local elections with social media reels and one-liners. Second half drags forever with the same political jokes repeating.</p>
+                    <p style="margin-top: 1rem;">Suddenly he's a changed leader, hugging villagers after zero real effort. Emotional hugs feel fake after two hours of scams and slacking.</p>
+                </div>
+
+                <div class="internet-vibe">
+                    <h3>Internet Vibe</h3>
+                    <div class="vibe-item">Naveen carries it, but plot's older than his zamindar grandpa.</div>
+                    <div class="vibe-item">Dog scene slays, rest is election snoozefest.</div>
+                    <div class="vibe-item">Gold-dig to hero in 5 mins? Lazy writing much?</div>
+                    <div class="vibe-item">First half fun, second half wants refund.</div>
+                </div>
+
+                <div class="recommendations">
+                    <h3>Recommended:</h3>
+                    <div class="rec-item">Jathi Ratnalu - sharper comedy, no drags.</div>
+                    <div class="rec-item">Agent Sai Srinivasa Athreya - fun twists throughout.</div>
+                    <div class="rec-item">Brochevarevarura - breezy laughs that stick.</div>
+                    <div class="rec-item">Middle Class Melodies - real heart without fakes.</div>
+                </div>
+            </div>
+            <div class="disclaimer">
+                <em>Satire. Facts unchanged.</em>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <footer>
+            <p>PlotBurn &copy; 2026 | Where Facts Stay Real, Reactions Don't</p>
+        </footer>
+    </div>
+</body>
+</html>
